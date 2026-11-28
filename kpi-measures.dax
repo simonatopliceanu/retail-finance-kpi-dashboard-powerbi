@@ -1,0 +1,158 @@
+// Power BI DAX reference
+
+Revenue = SUM(fact_sales[line_revenue])
+
+Gross Profit = SUM(fact_sales[line_margin])
+
+Refund Value = SUM(fact_returns[refund_value])
+
+Margin after Refunds = DIVIDE([Gross Profit] - [Refund Value], [Revenue])
+
+Gross Margin = DIVIDE([Gross Profit], [Revenue])
+
+Return Rate = DIVIDE(SUM(fact_returns[return_quantity]), SUM(fact_sales[item_quantity]))
+
+Orders = DISTINCTCOUNT(fact_sales[transaction_id])
+
+Coupon Orders =
+CALCULATE([Orders], fact_sales[transaction_coupon] <> BLANK())
+
+Coupon Usage Rate = DIVIDE([Coupon Orders], [Orders])
+
+Refund-to-Revenue Ratio = DIVIDE([Refund Value], [Revenue])
+
+// Annual comparison is defined only for the 2023 selection in this two-year dataset.
+
+Margin after Refunds LY =
+IF(
+    SELECTEDVALUE(dim_date[year]) = 2023,
+    CALCULATE([Margin after Refunds], SAMEPERIODLASTYEAR(dim_date[date])),
+    BLANK()
+)
+
+Margin after Refunds YoY pp =
+IF(ISBLANK([Margin after Refunds LY]), BLANK(), ([Margin after Refunds] - [Margin after Refunds LY]) * 100)
+
+Margin after Refunds Comparison =
+VAR ChangePP = [Margin after Refunds YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        NOT HASONEVALUE(dim_date[year]), BLANK(),
+        ISBLANK(ChangePP), "No prior-year data",
+        ChangePP > 0, "▲ Up " & FORMAT(ChangePP, "0.00") & " pp vs 2022",
+        ChangePP < 0, "▼ Down " & FORMAT(ABS(ChangePP), "0.00") & " pp vs 2022",
+        "No change vs 2022"
+    )
+
+Margin after Refunds Colour =
+VAR ChangePP = [Margin after Refunds YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(dim_date[year]) <> 2023, "#475569",
+        ISBLANK(ChangePP), "#475569",
+        ChangePP > 0, "#005A9C",
+        ChangePP < 0, "#B84D00",
+        "#475569"
+    )
+
+Gross Margin LY =
+IF(
+    SELECTEDVALUE(dim_date[year]) = 2023,
+    CALCULATE([Gross Margin], SAMEPERIODLASTYEAR(dim_date[date])),
+    BLANK()
+)
+
+Gross Margin YoY pp =
+IF(ISBLANK([Gross Margin LY]), BLANK(), ([Gross Margin] - [Gross Margin LY]) * 100)
+
+Gross Margin Comparison =
+VAR ChangePP = [Gross Margin YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        NOT HASONEVALUE(dim_date[year]), BLANK(),
+        ISBLANK(ChangePP), "No prior-year data",
+        ChangePP > 0, "▲ Up " & FORMAT(ChangePP, "0.00") & " pp vs 2022",
+        ChangePP < 0, "▼ Down " & FORMAT(ABS(ChangePP), "0.00") & " pp vs 2022",
+        "No change vs 2022"
+    )
+
+Gross Margin Colour =
+VAR ChangePP = [Gross Margin YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(dim_date[year]) <> 2023, "#475569",
+        ISBLANK(ChangePP), "#475569",
+        ChangePP > 0, "#005A9C",
+        ChangePP < 0, "#B84D00",
+        "#475569"
+    )
+
+Return Rate LY =
+IF(
+    SELECTEDVALUE(dim_date[year]) = 2023,
+    CALCULATE([Return Rate], SAMEPERIODLASTYEAR(dim_date[date])),
+    BLANK()
+)
+
+Return Rate YoY pp =
+IF(ISBLANK([Return Rate LY]), BLANK(), ([Return Rate] - [Return Rate LY]) * 100)
+
+Return Rate Comparison =
+VAR ChangePP = [Return Rate YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        NOT HASONEVALUE(dim_date[year]), BLANK(),
+        ISBLANK(ChangePP), "No prior-year data",
+        ChangePP > 0, "▲ Up " & FORMAT(ChangePP, "0.00") & " pp vs 2022",
+        ChangePP < 0, "▼ Down " & FORMAT(ABS(ChangePP), "0.00") & " pp vs 2022",
+        "No change vs 2022"
+    )
+
+Return Rate Colour =
+VAR ChangePP = [Return Rate YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(dim_date[year]) <> 2023, "#475569",
+        ISBLANK(ChangePP), "#475569",
+        ChangePP > 0, "#B84D00",
+        ChangePP < 0, "#005A9C",
+        "#475569"
+    )
+
+Coupon Usage Rate LY =
+IF(
+    SELECTEDVALUE(dim_date[year]) = 2023,
+    CALCULATE([Coupon Usage Rate], SAMEPERIODLASTYEAR(dim_date[date])),
+    BLANK()
+)
+
+Coupon Usage Rate YoY pp =
+IF(ISBLANK([Coupon Usage Rate LY]), BLANK(), ([Coupon Usage Rate] - [Coupon Usage Rate LY]) * 100)
+
+Coupon Usage Rate Comparison =
+VAR ChangePP = [Coupon Usage Rate YoY pp]
+RETURN
+    SWITCH(
+        TRUE(),
+        NOT HASONEVALUE(dim_date[year]), BLANK(),
+        ISBLANK(ChangePP), "No prior-year data",
+        ChangePP > 0, "▲ Up " & FORMAT(ChangePP, "0.00") & " pp vs 2022",
+        ChangePP < 0, "▼ Down " & FORMAT(ABS(ChangePP), "0.00") & " pp vs 2022",
+        "No change vs 2022"
+    )
+
+Coupon Usage Rate Colour = "#475569"
+
+Dashboard Title =
+SWITCH(
+    SELECTEDVALUE(dim_date[year]),
+    2023, "Gross margin held, but refunds reduced profitability in 2023",
+    2022, "Refunds reduced profitability in 2022",
+    "Refunds reduce product profitability across 2022–2023"
+)
