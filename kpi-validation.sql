@@ -49,8 +49,6 @@ FROM sales INNER JOIN returns USING (year)
 ORDER BY year;
 
 -- 4. Coupon usage rate (%) — count orders, not item lines.
--- Portfolio refinement: exclude empty and whitespace-only strings as well as NULL,
--- in line with the KPI definition; the submitted SQL tested only IS NOT NULL.
 SELECT EXTRACT(YEAR FROM date) AS year,
        ROUND(100 * SAFE_DIVIDE(
            COUNT(DISTINCT CASE WHEN NULLIF(TRIM(transaction_coupon), '') IS NOT NULL
